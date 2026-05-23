@@ -1,0 +1,48 @@
+# STM32 Multi-Sensor Data Aggregation & Telemetry Frame Generator
+
+### 👤 Student Information
+* **Name:** RAUNAK
+* **Roll Number / ID:** 2310994547
+* **Course:** IoT Application Development (23EC362)
+* **Institution:** Chitkara University
+
+---
+
+## 🎯 Experiment Objective
+**Experiment 8/9:** To aggregate real-time metrics from multiple on-board environmental sensors (via I2C) using an STM32 microcontroller and format the combined readings into a structured telemetry frame transmitted over UART.
+
+## 🛠️ Apparatus & Tools
+* **Hardware Platform:** STM32 Discovery Kit (B-L475E-IOT01A1 / STM32L475VGT6)
+* **Integrated Development Environment:** STM32CubeIDE & CubeMX
+* **Serial Debugger Terminal:** Realterm
+
+---
+
+## 🚀 Architectural Overview
+1. **Multi-Sensor Interfacing (I2C):** The STM32 microcontroller initializes communication with on-board environmental sensors using the `I2C1` peripheral bus to acquire real-time environmental attributes (such as Temperature and Humidity).
+2. **Serial Telemetry Transmission (UART):** The ST-LINK debugger interface on the board bridges the internal microcontroller pins `PB6 (TX)` and `PB7 (RX)` directly to `USART1` configured in asynchronous mode operating at a `115200` baud rate profile.
+3. **Structured Packetization:** Raw sensor floats are extracted, processed, and safely aggregated using safe string formatting (`snprintf`) into a standardized payload frame structured as: 
+   `[ T: XX.X | H: XX.X ]`
+   This mimics industrial IoT packetization architectures, ensuring the payload is both human-readable for hardware diagnostics and machine-readable for edge cloud brokers.
+
+---
+
+## 🖥️ Setup and Configuration Steps
+
+### Step 1: CubeMX Peripherals & Pinout Configuration
+1. Open **CubeMX** inside STM32CubeIDE and select commercial part number **STM32L475VGT6**.
+2. **Clock Source:** Navigate to **RCC** and set the High-Speed Clock (HSE) configuration to `Bypass Clock Source`.
+3. **UART Configuration:** Under Connectivity, select **USART1**. Set the mode to `Asynchronous`. In the Pinout view, bind `PB6` to `USART1_TX` and `PB7` to `USART1_RX`. 
+4. **I2C Configuration:** Under Connectivity, select **I2C1**. Click on `PB8` and configure it explicitly as `I2C1_SCL` to act as the serial clock bus.
+5. **Clock Tree:** Configure the core clock distribution tree multipliers to output a maximum stable system frequency of `80MHz`.
+6. **Project Generation:** Set your toolchain/IDE to **STM32CUBEIDE** and click *Generate Code*.
+
+### Step 2: Code Modification & Driver Integration
+* **BSP (Board Support Package) Management:** Ensure relevant sensor abstraction drivers are cleanly imported into your project paths. Clean out redundant board driver folders to avoid compilation conflicts and `Multiple Definition` link errors.
+* **FPU Activation:** In the MCU settings, verify that hardware Floating Point Unit (**FPU**) processing is fully enabled to support format conversions inside string formatting buffers without runtime system crashes.
+
+### Step 3: Deployment & Real-Time Monitoring
+1. Compile the workspace project source inside **STM32CubeIDE** and flash the generated binary image onto your board.
+2. Launch **Realterm** on your host computer.
+3. Toggle to the **Port** configuration tab, adjust the connection parameters to a `115200` baud rate profile, select your hardware link (e.g., `COM3`), and hit **Change**.
+4. Press the physical **Black Reset Button (RST)** on the board to view the live, aggregated telemetry string frame updating on your console at fixed intervals.
